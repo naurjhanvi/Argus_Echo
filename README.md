@@ -4,9 +4,9 @@
 
 Argus Echo trains facility-specific anomaly detectors from normal telemetry, analyzes new sensor data, and provides operator guidance grounded in industrial control system (ICS) security documents.
 
-[Watch the Argus Echo project walkthrough on Loom](https://www.loom.com/share/c6c6f6cbdeba4aad8931b8d04276c904)
+<a href="https://www.loom.com/share/c6c6f6cbdeba4aad8931b8d04276c904"><img src="https://cdn.loom.com/sessions/thumbnails/c6c6f6cbdeba4aad8931b8d04276c904-108de543816e5e04.gif" alt="Watch the Argus Echo project walkthrough" width="720"></a>
 
-> The voice agent’s response is included in the walkthrough audio. I highly recommend trying the live voice agent yourself to experience and understand the interaction.
+> The walkthrough does not capture the voice agent’s spoken response. I highly recommend trying the live voice agent yourself to hear it and understand the interaction.
 
 ## Project at a glance
 
