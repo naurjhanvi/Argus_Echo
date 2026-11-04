@@ -96,11 +96,6 @@ flowchart LR
 
 The application runs as a single Kubernetes replica. SQLite and user artifacts are stored on a persistent volume.
 
-## Pitch materials
-
-- [Enhanced white-theme pitch deck](pitch/Argus_Echo_Pitch_Deck_White_Theme_Enhanced.pptx)
-- [Timed pitch and walkthrough script](pitch/Argus_Echo_Pitch_Script.md)
-
 ## Repository map
 
 ```text
