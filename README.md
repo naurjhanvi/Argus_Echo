@@ -39,10 +39,12 @@ try the workflow without training a model first:
    and start the Bolna voice session.
 
 Echo generation and live Bolna calls require the server owner to configure
-`GROQ_API_KEY`, `BOLNA_API_KEY`, and `BOLNA_AGENT_ID` as private server-side
-secrets. The keys are intentionally not included in this repository; testers
-do not need their own keys when using a deployment whose owner has configured
-them. For local Docker use, add the values to `.env` as described below.
+`GROQ_API_KEY`, `BOLNA_API_KEY`, `BOLNA_AGENT_ID`, and
+`ARGUS_VOICEOPS_API_TOKEN` as private server-side secrets. Add
+`ARGUS_BOLNA_WEBHOOK_TOKEN` to record completed-call updates. These secrets are
+intentionally not included in this repository; testers do not need their own
+keys when using a deployment whose owner has configured them. For local Docker
+use, add the values to `.env` as described below.
 
 The demo model was trained on normal BATADAL Training Dataset 1, and the
 diagnostic sample is the BATADAL Test Dataset. See the [official BATADAL
@@ -96,7 +98,7 @@ The application runs as a single Kubernetes replica. SQLite and user artifacts a
 
 ## Pitch materials
 
-- [Five-slide pitch deck](pitch/Argus_Echo_Pitch_Deck_Final.pptx)
+- [Enhanced white-theme pitch deck](pitch/Argus_Echo_Pitch_Deck_White_Theme_Enhanced.pptx)
 - [Timed pitch and walkthrough script](pitch/Argus_Echo_Pitch_Script.md)
 
 ## Repository map
@@ -109,6 +111,7 @@ The application runs as a single Kubernetes replica. SQLite and user artifacts a
 ├── argus_logger.py             Anomaly hint and local logging helpers
 ├── train_model.py              Command-line training entry point
 ├── echo/                       Retrieval, indexing, embeddings, and evaluation
+├── demo_assets/                BATADAL demo model and test dataset
 ├── voiceops_api.py             Authenticated Bolna question and webhook API
 ├── data/                       ICS security and anomaly-detection references
 ├── k8s/                        Kubernetes namespace, deployment, and service
