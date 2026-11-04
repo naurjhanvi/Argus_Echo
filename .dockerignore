@@ -18,6 +18,8 @@ ml/
 *.pkl
 *.h5
 vectorstore/
+!demo_assets/
+!demo_assets/**
 challenges.md
 htmlcov/
 dist/

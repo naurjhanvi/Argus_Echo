@@ -47,3 +47,7 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
+# Bundled, sanitized demo assets are intentionally versioned.
+!demo_assets/
+!demo_assets/**

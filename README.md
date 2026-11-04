@@ -4,7 +4,9 @@
 
 Argus Echo trains facility-specific anomaly detectors from normal telemetry, analyzes new sensor data, and provides operator guidance grounded in industrial control system (ICS) security documents.
 
-<a href="https://www.loom.com/share/ae84ea9d2b4740f680059a0cd4ee66a7"><img src="https://cdn.loom.com/sessions/thumbnails/ae84ea9d2b4740f680059a0cd4ee66a7-efaed40b8c2af93e.gif" alt="Click to watch the Argus Echo project walkthrough" width="720"></a>
+[Watch the Argus Echo project walkthrough on Loom](https://www.loom.com/share/c6c6f6cbdeba4aad8931b8d04276c904)
+
+> The voice agent’s response is included in the walkthrough audio. I highly recommend trying the live voice agent yourself to experience and understand the interaction.
 
 ## Project at a glance
 
@@ -23,6 +25,29 @@ Argus Echo trains facility-specific anomaly detectors from normal telemetry, ana
 3. Upload telemetry for diagnostics and review reconstruction-error anomalies and history.
 4. Ask Echo for an explanation grounded in the indexed ICS security corpus.
 5. Ask VoiceOps a direct industrial guidance question through a Bolna voice agent; review cited evidence and confidence or handle an escalation incident.
+
+## Quick demo
+
+The repository includes a BATADAL demo baseline and test dataset so a tester can
+try the workflow without training a model first:
+
+1. Create an Argus account and open **Train Model**.
+2. Click **Load BATADAL demo model**.
+3. Open **Run Diagnostics**. The bundled BATADAL test CSV is selected by default;
+   click **Run Diagnostics** to score it.
+4. Open **Echo Guidance** and explain the latest anomaly, or open **VoiceOps**
+   and start the Bolna voice session.
+
+Echo generation and live Bolna calls require the server owner to configure
+`GROQ_API_KEY`, `BOLNA_API_KEY`, and `BOLNA_AGENT_ID` as private server-side
+secrets. The keys are intentionally not included in this repository; testers
+do not need their own keys when using a deployment whose owner has configured
+them. For local Docker use, add the values to `.env` as described below.
+
+The demo model was trained on normal BATADAL Training Dataset 1, and the
+diagnostic sample is the BATADAL Test Dataset. See the [official BATADAL
+dataset page](https://www.batadal.net/data.html), which lists the dataset
+reference and its [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
 
 ### How an anomaly answer is grounded
 

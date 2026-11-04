@@ -56,6 +56,15 @@ from voice_security import issue_bolna_session_grant
 
 st.set_page_config(page_title="Argus Echo | Industrial MLOps", layout="wide")
 init_db()
+DEMO_MODEL_DIR = Path("demo_assets/batadal_demo_model")
+DEMO_TEST_CSV = Path("demo_assets/data/batadal_test.csv")
+
+
+def read_diagnostic_csv(source, max_rows: int) -> pd.DataFrame:
+    if isinstance(source, Path):
+        with source.open("rb") as stream:
+            return read_csv_temporal_sample(stream, max_rows)
+    return read_csv_temporal_sample(source, max_rows)
 
 
 @st.cache_resource
@@ -174,6 +183,45 @@ def render_training_tab(user):
 
     if training_file is None:
         models = list_user_models(user["id"])
+        demo_assets = [
+            DEMO_MODEL_DIR / "anomaly_detection_model.keras",
+            DEMO_MODEL_DIR / "scaler.pkl",
+            DEMO_MODEL_DIR / "model_config.pkl",
+        ]
+        demo_model_loaded = any(model["name"] == "BATADAL demo baseline" for model in models)
+        if all(path.is_file() for path in demo_assets) and not demo_model_loaded:
+            st.subheader("Try the BATADAL demo model")
+            st.caption(
+                "Load the bundled baseline trained on normal BATADAL telemetry, then run "
+                "the bundled BATADAL test CSV in Diagnostics."
+            )
+            if st.button("Load BATADAL demo model"):
+                try:
+                    config = joblib.load(demo_assets[2])
+                    model_id = uuid.uuid4().hex
+                    artifact_dir = model_storage_dir(user["id"], model_id)
+                    model_path = artifact_dir / "anomaly_detection_model.keras"
+                    scaler_path = artifact_dir / "scaler.pkl"
+                    config_path = artifact_dir / "model_config.pkl"
+                    shutil.copy2(demo_assets[0], model_path)
+                    shutil.copy2(demo_assets[1], scaler_path)
+                    shutil.copy2(demo_assets[2], config_path)
+                    saved_model = create_model_record(
+                        user_id=user["id"],
+                        name="BATADAL demo baseline",
+                        config=config,
+                        training_file_path=None,
+                        model_path=model_path,
+                        scaler_path=scaler_path,
+                        config_path=config_path,
+                    )
+                    st.session_state["selected_model_id"] = saved_model["id"]
+                    load_system.clear()
+                    st.success("BATADAL demo model loaded into your account.")
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Could not load the BATADAL demo model. {exc}")
+
         legacy_missing = missing_artifacts(MODEL_PATH, SCALER_PATH, CONFIG_PATH)
         if not legacy_missing:
             st.subheader("Import Existing Local Model")
@@ -351,7 +399,20 @@ def render_diagnostics_tab(user):
         key="diagnostic_csv",
     )
 
-    if uploaded_file is None:
+    use_demo_csv = False
+    if uploaded_file is None and DEMO_TEST_CSV.is_file():
+        use_demo_csv = st.checkbox(
+            "Use the bundled BATADAL test CSV",
+            value=True,
+            help="The BATADAL public water-system test dataset is included for a quick demo.",
+        )
+    diagnostic_source = uploaded_file
+    diagnostic_file_name = uploaded_file.name if uploaded_file is not None else None
+    if diagnostic_source is None and use_demo_csv:
+        diagnostic_source = DEMO_TEST_CSV
+        diagnostic_file_name = DEMO_TEST_CSV.name
+
+    if diagnostic_source is None:
         runs = list_diagnostic_runs(user["id"], n=10)
         if runs:
             st.subheader("Recent Diagnostic Runs")
@@ -359,7 +420,7 @@ def render_diagnostics_tab(user):
         return
 
     try:
-        df = read_csv_temporal_sample(uploaded_file, MAX_DIAGNOSTIC_ROWS)
+        df = read_diagnostic_csv(diagnostic_source, MAX_DIAGNOSTIC_ROWS)
     except Exception as exc:
         st.error(f"Diagnostic CSV could not be sampled. {exc}")
         return
@@ -469,7 +530,7 @@ def render_diagnostics_tab(user):
             create_diagnostic_run(
                 user_id=user["id"],
                 model_id=model_record["id"],
-                uploaded_file_name=uploaded_file.name,
+                uploaded_file_name=diagnostic_file_name,
                 uploaded_file_path=uploaded_path,
                 result_path=result_path,
             )
@@ -581,7 +642,7 @@ def render_diagnostics_tab(user):
                             run_id=run_id,
                             model_id=model_record["id"],
                             sensor_id=worst_sensor,
-                            facility=uploaded_file.name.replace(".csv", ""),
+                            facility=Path(diagnostic_file_name).stem,
                             timestamp=int(source_row_indices[idx]),
                             mse_score=mse_val,
                             variance=variance_val,
@@ -595,7 +656,7 @@ def render_diagnostics_tab(user):
                 json.dumps(
                     {
                         "model_id": model_record["id"],
-                        "uploaded_file_name": uploaded_file.name,
+                        "uploaded_file_name": diagnostic_file_name,
                         "anomaly_count": logged_count,
                         "anomaly_ids": [item["id"] for item in logged_anomalies],
                     },
