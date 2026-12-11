@@ -1,4 +1,4 @@
-pandas
+pandas>=2.2,<2.3
 numpy<2
 joblib
 scikit-learn
