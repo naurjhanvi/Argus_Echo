@@ -348,7 +348,17 @@ def render_training_tab(user):
                 st.session_state["selected_model_id"] = saved_model["id"]
                 load_system.clear()
             except Exception as exc:
+                import traceback
+                import sklearn
+                import tensorflow as tf
+
                 st.error(f"Training failed. {exc}")
+                with st.expander("Technical details"):
+                    st.caption(
+                        f"numpy={np.__version__}, pandas={pd.__version__}, "
+                        f"sklearn={sklearn.__version__}, tensorflow={tf.__version__}"
+                    )
+                    st.code(traceback.format_exc())
                 return
 
         final_loss = history.history["loss"][-1]
