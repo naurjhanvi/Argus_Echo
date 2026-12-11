@@ -55,6 +55,22 @@ from voice_security import issue_bolna_session_grant
 
 
 st.set_page_config(page_title="Argus Echo | Industrial MLOps", layout="wide")
+
+
+def _load_streamlit_secrets():
+    """Populate environment variables from st.secrets when deployed on Streamlit Cloud."""
+    try:
+        for key in ("GROQ_API_KEY", "GROQ_MODEL", "BOLNA_API_KEY", "BOLNA_AGENT_ID"):
+            if not os.getenv(key) and key in st.secrets:
+                value = str(st.secrets[key]).strip()
+                if value:
+                    os.environ[key] = value
+    except Exception:
+        # Local runs without .streamlit/secrets.toml raise StreamlitSecretNotFoundError.
+        pass
+
+
+_load_streamlit_secrets()
 init_db()
 DEMO_MODEL_DIR = Path("demo_assets/batadal_demo_model")
 DEMO_TEST_CSV = Path("demo_assets/data/batadal_test.csv")
@@ -814,14 +830,17 @@ def render_sensor_event_summary(event):
 def render_echo_tab(user):
     st.subheader("3. Echo Operator Guidance")
 
-    api_key = st.text_input(
-        "API key",
-        type="password",
-        value=os.getenv("GROQ_API_KEY", ""),
-        help="Used only for Echo guidance generation in this running app session.",
-    )
-    if api_key:
-        os.environ["GROQ_API_KEY"] = api_key
+    if os.getenv("GROQ_API_KEY"):
+        st.caption("Groq API key is configured on the server.")
+    else:
+        api_key = st.text_input(
+            "API key",
+            type="password",
+            value="",
+            help="Used only for Echo guidance generation in this running app session.",
+        )
+        if api_key:
+            os.environ["GROQ_API_KEY"] = api_key
 
     from echo.query_builder import build_query_from_anomaly
     from echo.rag import echo_is_ready

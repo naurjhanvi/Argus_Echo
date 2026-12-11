@@ -1,0 +1,7 @@
+-r requirements.txt
+ragas
+datasets
+sentence-transformers
+langchain-huggingface
+matplotlib
+sqlalchemy
